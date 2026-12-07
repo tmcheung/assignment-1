@@ -1,0 +1,25 @@
+{
+  "name": "@coop/messaging-provider",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts"
+  },
+  "dependencies": {
+    "@coop/messaging-core": "workspace:^",
+    "express": "^5",
+    "ioredis": "^5",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@types/express": "^5"
+  }
+}

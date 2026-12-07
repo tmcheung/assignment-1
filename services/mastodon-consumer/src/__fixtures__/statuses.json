@@ -1,0 +1,40 @@
+[
+  {
+    "id": "117741561835810062",
+    "created_at": "2026-12-06T21:47:35.941Z",
+    "in_reply_to_id": null,
+    "sensitive": false,
+    "spoiler_text": "",
+    "visibility": "public",
+    "language": "en",
+    "url": "https://mastodon.world/@example/117741561835810062",
+    "replies_count": 0,
+    "reblogs_count": 1,
+    "favourites_count": 3,
+    "content": "<p>Next stop: Bamberg, a city built on seven hills.</p>",
+    "reblog": null,
+    "account": {
+      "id": "109372791114993098",
+      "username": "example",
+      "acct": "example",
+      "display_name": "Example Account",
+      "locked": false,
+      "bot": false,
+      "url": "https://mastodon.world/@example",
+      "avatar": "https://files.mastodon.world/accounts/avatars/example.jpg",
+      "followers_count": 10
+    },
+    "media_attachments": [
+      {
+        "id": "117741557495218236",
+        "type": "image",
+        "url": "https://files.mastodon.world/media_attachments/original/example.jpg",
+        "preview_url": "https://files.mastodon.world/media_attachments/small/example.jpg",
+        "description": "Old town hall"
+      }
+    ],
+    "mentions": [],
+    "tags": [],
+    "emojis": []
+  }
+]

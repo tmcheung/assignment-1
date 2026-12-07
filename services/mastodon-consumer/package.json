@@ -1,0 +1,21 @@
+{
+  "name": "@coop/mastodon-consumer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts"
+  },
+  "dependencies": {
+    "@coop/messaging-core": "workspace:^",
+    "ioredis": "^5",
+    "zod": "^4"
+  }
+}
