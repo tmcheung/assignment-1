@@ -1,6 +1,6 @@
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import type { MessageReader } from './messageReader.js';
 import { createAppServer } from './server.js';
 import { testEntry, fakeStream } from './testUtils.js';

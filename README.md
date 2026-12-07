@@ -193,13 +193,3 @@ pnpm build
 MASTODON_ACCOUNT_ID=117736336305975078 pnpm --filter @coop/mastodon-consumer dev
 pnpm --filter @coop/messaging-provider dev
 ```
-
-Repository layout:
-
-```
-packages/messaging-core/     zod message schemas + Redis stream encoding (the architecture contract)
-services/mastodon-consumer/  Mastodon client, mapper, poller
-services/messaging-provider/ HTTP/SSE server (Express 5), stream reader, broadcaster
-Dockerfile                   shared multi-stage build (--build-arg SERVICE=...)
-.github/workflows/ci.yml     lint, typecheck, unit tests, docker build
-```
