@@ -50,6 +50,7 @@ async function streamMessages<T>(
 
   const send = (entry: StreamEntry<T>) => res.write(sseEvent(entry.entryId, entry.message));
 
+  // subscribe to live entries first, buffering them until the backlog is sent
   const unsubscribe = source.broadcaster.subscribe((entry) => (live ? send(entry) : buffered.push(entry)));
   const heartbeat = setInterval(() => res.write(sseComment('ping')), opts.heartbeatMs);
   const cleanup = () => {
@@ -74,7 +75,6 @@ async function streamMessages<T>(
 
 export const createAppServer = (deps: ServerDeps): Server => {
   const app = express();
-  app.disable('x-powered-by');
 
   app.get('/health', async (_req, res) => {
     const healthy = await deps.isHealthy();
