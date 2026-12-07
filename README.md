@@ -9,15 +9,30 @@ The system has two services that talk through Redis Streams:
 | `mastodon-consumer` | Polls the Mastodon API for new posts from one account and writes them to Redis. One consumer per platform; e.g. a `facebook-consumer` would sit next to it. |
 | `messaging-provider` | Stateless HTTP API. Serves recent messages as JSON and pushes new ones to clients over SSE. Runs as N replicas behind a load balancer. |
 
-## Quick start
+## Demo quick start
 
 Requirements: Docker with Compose v2.
 
+**1. Find the account to stream.** Look up its id on the server the account lives on:
+
 ```bash
+curl "https://mastodon.world/api/v1/accounts/lookup?acct=<username>"
+# → {"id":"117736336305975078", ...}
+```
+
+If the account is on another Mastodon server (e.g. `@alice@fosstodon.org`), query *that* server instead (`https://fosstodon.org/api/v1/accounts/lookup?acct=alice`), and set `MASTODON_BASE_URL` to it in the next step. Account ids are only valid on their own server.
+
+**2. Start the system** with that server and account:
+
+```bash
+MASTODON_BASE_URL=https://mastodon.world \
+MASTODON_ACCOUNT_ID=117736336305975078 \
 docker compose up --build
 ```
 
-This starts Redis, the consumer and **two** provider replicas, on `localhost:8080` and `localhost:8081`.
+Both variables are optional and default to the values above. This starts Redis, the consumer and **two** provider replicas, on `localhost:8080` and `localhost:8081`.
+
+**3. Watch the messages:**
 
 ```bash
 # Live stream (history first, then new posts as they arrive)
@@ -30,13 +45,14 @@ curl -N localhost:8081/mastodon/messages/stream
 curl localhost:8080/mastodon/messages?limit=5
 ```
 
-> **Only public posts are visible.** The API is read without authentication, so unlisted, followers-only and private posts never show up. The default account (`117736336305975078`) may have no public posts yet. Post something public, or point the consumer at an active account:
+> **Only public posts are visible.** The API is read without authentication, so unlisted, followers-only and private posts never show up. If the stream stays empty, post something public or pick a more active account.
+>
+> **Switching account or server:** the Redis stream holds the current account's posts, and its latest entry is the polling cursor. Wipe it first so the new account starts clean:
 >
 > ```bash
-> docker compose down -v   # start with an empty stream
-> MASTODON_ACCOUNT_ID=<account id> docker compose up --build
+> docker compose down -v
+> MASTODON_BASE_URL=https://fosstodon.org MASTODON_ACCOUNT_ID=<id on fosstodon.org> docker compose up --build
 > ```
-> Find an account id with `curl https://mastodon.world/api/v1/accounts/lookup?acct=<username>`.
 
 ## Architecture
 

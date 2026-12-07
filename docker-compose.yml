@@ -17,7 +17,7 @@ services:
         SERVICE: mastodon-consumer
     environment:
       REDIS_URL: redis://redis:6379
-      MASTODON_BASE_URL: https://mastodon.world
+      MASTODON_BASE_URL: ${MASTODON_BASE_URL:-https://mastodon.world}
       MASTODON_ACCOUNT_ID: ${MASTODON_ACCOUNT_ID:-117736336305975078}
       POLL_INTERVAL_MS: "3000"
     depends_on:
