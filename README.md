@@ -125,9 +125,9 @@ MastodonMessage = MessageBase & {
   account: { id, acct, displayName, avatar, url },
   mediaAttachments: [{ type, url, previewUrl }],
 }
-
-Message = discriminatedUnion("platform", [MastodonMessage /*, FacebookMessage */])
 ```
+
+`MessageBase` is the architecture contract. Writers can only put messages on a stream if they satisfy it (`encodeEntry<M extends MessageBase>`), and its `platform` field is what any reader would use to route a message to its platform schema. There is deliberately no central union of all platforms: streams and routes are per platform, so every reader already knows which schema to use. If a combined feed is ever added, per-platform type guards (e.g. `isMastodonMessage`) can narrow a `MessageBase` to its concrete type.
 
 Validation happens at every boundary:
 1. The raw Mastodon response is parsed with a zod schema.

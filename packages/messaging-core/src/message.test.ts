@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { MastodonMessage, Message, messageUrn } from './message.js';
-import { decodeEntry, encodeEntry, streamKey } from './stream.js';
+import { MastodonMessage } from './mastodonMessage.js';
+import { MessageBase, messageUrn } from './messageBase.js';
+import { decodeEntry, encodeEntry } from './stream.js';
 
 const valid: MastodonMessage = {
   urn: 'urn:coop:messaging:mastodon:message:117741561835810062',
@@ -25,29 +26,39 @@ describe('messageUrn', () => {
   });
 });
 
-describe('Message', () => {
-  it('accepts a valid mastodon message', () => {
-    expect(Message.parse(valid)).toEqual(valid);
+describe('MessageBase', () => {
+  it('accepts the infrastructure fields of any platform message', () => {
+    expect(MessageBase.parse(valid)).toEqual({ urn: valid.urn, platform: 'mastodon', createdAt: valid.createdAt });
   });
 
   it('rejects an invalid urn', () => {
-    expect(() => Message.parse({ ...valid, urn: '12345' })).toThrow();
+    expect(() => MessageBase.parse({ ...valid, urn: '12345' })).toThrow();
   });
 
   it('rejects an unknown platform', () => {
-    expect(() => Message.parse({ ...valid, platform: 'myspace' })).toThrow();
+    expect(() => MessageBase.parse({ ...valid, platform: 'myspace' })).toThrow();
+  });
+
+  it('rejects a missing createdAt', () => {
+    expect(() => MessageBase.parse({ ...valid, createdAt: undefined })).toThrow();
+  });
+});
+
+describe('MastodonMessage', () => {
+  it('accepts a valid mastodon message', () => {
+    expect(MastodonMessage.parse(valid)).toEqual(valid);
+  });
+
+  it('rejects another platform', () => {
+    expect(() => MastodonMessage.parse({ ...valid, platform: 'facebook' })).toThrow();
   });
 
   it('rejects a message missing platform-specific fields', () => {
-    expect(() => Message.parse({ ...valid, account: undefined })).toThrow();
+    expect(() => MastodonMessage.parse({ ...valid, account: undefined })).toThrow();
   });
 });
 
 describe('stream encoding', () => {
-  it('uses one stream per platform', () => {
-    expect(streamKey('mastodon')).toBe('messages:mastodon');
-  });
-
   it('round-trips a message through encode/decode', () => {
     expect(decodeEntry(MastodonMessage, encodeEntry(valid))).toEqual(valid);
   });

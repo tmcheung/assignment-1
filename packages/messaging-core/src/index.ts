@@ -1,2 +1,3 @@
-export * from './message.js';
+export * from './messageBase.js';
+export * from './mastodonMessage.js';
 export * from './stream.js';
