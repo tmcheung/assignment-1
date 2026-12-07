@@ -118,7 +118,8 @@ MessageBase = {
   createdAt: "<ISO 8601, published on the source platform>",
 }
 
-// Platform-specific fields live in the platform schema
+// Platform-specific fields live in the platform schema. 
+// Should ideally live in a Mastadon package, but kept here for simplicity.
 MastodonMessage = MessageBase & {
   platform: "mastodon",
   id, url, content /* HTML */,

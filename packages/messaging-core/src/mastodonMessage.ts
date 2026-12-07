@@ -1,9 +1,9 @@
 import { z } from 'zod';
 import { MessageBase } from './messageBase.js';
 
+// Should ideally live in its own package to decouple from other consumers than mastadon-consumer
 export const MastodonMessage = MessageBase.extend({
   platform: z.literal('mastodon'),
-  /** Mastodon status id. Time-ordered (snowflake-like), used as the polling cursor. */
   id: z.string(),
   url: z.url(),
   /** HTML as delivered by Mastodon. */
