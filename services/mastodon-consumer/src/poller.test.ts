@@ -28,7 +28,7 @@ describe('pollOnce', () => {
     const { stream, entries } = inMemoryStream();
     const { client, fetchStatuses } = fakeClient({ kind: 'ok', statuses: [status('3'), status('2')] });
 
-    const result = await pollOnce({ client, stream, warmupCount: 20 });
+    const result = await pollOnce({ mastodonClient: client, stream, warmupCount: 20 });
 
     expect(fetchStatuses).toHaveBeenCalledWith({ limit: 20 });
     expect(entries.map((m) => m.id)).toEqual(['2', '3']);
@@ -39,7 +39,7 @@ describe('pollOnce', () => {
     const { stream } = inMemoryStream([toMastodonMessage(status('5'))]);
     const { client, fetchStatuses } = fakeClient({ kind: 'ok', statuses: [] });
 
-    await pollOnce({ client, stream, warmupCount: 20 });
+    await pollOnce({ mastodonClient: client, stream, warmupCount: 20 });
 
     expect(fetchStatuses).toHaveBeenCalledWith({ minId: '5', limit: 40 });
   });
@@ -48,7 +48,7 @@ describe('pollOnce', () => {
     const { stream, entries } = inMemoryStream([toMastodonMessage(status('8'))]);
     const { client } = fakeClient({ kind: 'ok', statuses: [status('10'), status('9'), status('11')] });
 
-    await pollOnce({ client, stream, warmupCount: 20 });
+    await pollOnce({ mastodonClient: client, stream, warmupCount: 20 });
 
     expect(entries.map((m) => m.id)).toEqual(['8', '9', '10', '11']);
   });
@@ -58,14 +58,14 @@ describe('pollOnce', () => {
     const page = Array.from({ length: 40 }, (_, i) => status(String(i + 2)));
     const { client } = fakeClient({ kind: 'ok', statuses: page });
 
-    expect(await pollOnce({ client, stream, warmupCount: 20 })).toEqual({ kind: 'ok', count: 40, hasMore: true });
+    expect(await pollOnce({ mastodonClient: client, stream, warmupCount: 20 })).toEqual({ kind: 'ok', count: 40, hasMore: true });
   });
 
   it('passes rate limiting through without writing anything', async () => {
     const { stream, entries } = inMemoryStream();
     const { client } = fakeClient({ kind: 'rate_limited', retryAfterMs: 1000 });
 
-    expect(await pollOnce({ client, stream, warmupCount: 20 })).toEqual({ kind: 'rate_limited', retryAfterMs: 1000 });
+    expect(await pollOnce({ mastodonClient: client, stream, warmupCount: 20 })).toEqual({ kind: 'rate_limited', retryAfterMs: 1000 });
     expect(entries).toEqual([]);
   });
 });

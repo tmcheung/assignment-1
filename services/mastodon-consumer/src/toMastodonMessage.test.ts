@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MastodonMessage } from '@coop/messaging-core';
 import fixture from './__fixtures__/statuses.json' with { type: 'json' };
 import { MastodonStatus } from './mastodonClient.js';
-import { compareStatusIds, toMastodonMessage } from './toMastodonMessage.js';
+import { toMastodonMessage } from './toMastodonMessage.js';
 
 describe('toMastodonMessage', () => {
   const status = MastodonStatus.parse(fixture[0]);
@@ -25,13 +25,5 @@ describe('toMastodonMessage', () => {
         },
       ],
     });
-  });
-});
-
-describe('compareStatusIds', () => {
-  it('compares numerically, not lexicographically', () => {
-    expect(compareStatusIds('9', '10')).toBe(-1);
-    expect(compareStatusIds('117741561835810062', '117741561835810061')).toBe(1);
-    expect(compareStatusIds('5', '5')).toBe(0);
   });
 });

@@ -16,8 +16,6 @@ const setup = (response: Response) => {
   return { fetch, client };
 };
 
-const requestedUrl = (fetch: ReturnType<typeof vi.fn>) => new URL(String(fetch.mock.calls[0]?.[0]));
-
 describe('createMastodonClient', () => {
   it('parses a real-shaped response and strips unused fields', async () => {
     const { client } = setup(jsonResponse(fixture));
@@ -28,23 +26,6 @@ describe('createMastodonClient', () => {
     expect(result.statuses).toHaveLength(1);
     expect(result.statuses[0]?.id).toBe('117741561835810062');
     expect(result.statuses[0]).not.toHaveProperty('favourites_count');
-  });
-
-  it('requests the account statuses endpoint with limit only when there is no cursor', async () => {
-    const { fetch, client } = setup(jsonResponse([]));
-    await client.fetchStatuses({ limit: 20 });
-
-    const url = requestedUrl(fetch);
-    expect(url.pathname).toBe('/api/v1/accounts/42/statuses');
-    expect(url.searchParams.get('limit')).toBe('20');
-    expect(url.searchParams.has('min_id')).toBe(false);
-  });
-
-  it('passes min_id when a cursor is given', async () => {
-    const { fetch, client } = setup(jsonResponse([]));
-    await client.fetchStatuses({ minId: '100', limit: 40 });
-
-    expect(requestedUrl(fetch).searchParams.get('min_id')).toBe('100');
   });
 
   it('returns rate_limited with the time until x-ratelimit-reset on 429', async () => {

@@ -12,12 +12,12 @@ export type PollResult =
  * - otherwise    → fetch statuses newer than the cursor (min_id), which also fills gaps after a restart
  */
 export async function pollOnce(deps: {
-  client: MastodonClient;
+  mastodonClient: MastodonClient;
   stream: MessageStream;
   warmupCount: number;
 }): Promise<PollResult> {
   const cursor = (await deps.stream.latest())?.id;
-  const result = await deps.client.fetchStatuses(
+  const result = await deps.mastodonClient.fetchStatuses(
     cursor ? { minId: cursor, limit: MAX_PAGE_SIZE } : { limit: deps.warmupCount },
   );
   if (result.kind === 'rate_limited') return result;
